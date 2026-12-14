@@ -5,15 +5,18 @@ import { detectAndParse } from '../../src/parsers';
 import { antigravityParser } from '../../src/parsers/antigravity';
 import { openCodeParser } from '../../src/parsers/opencode';
 import { claudeCodeParser } from '../../src/parsers/claude-code';
+import { ompParser } from '../../src/parsers/omp';
 import { standardChatParser } from '../../src/parsers/standard-chat';
 
 const antigravityFixturePath = resolve(import.meta.dir, '../../fixtures/audigma.antigravity.jsonl');
 const opencodeFixturePath = resolve(import.meta.dir, '../../fixtures/audigma.opencode.json');
 const claudeCodeFixturePath = resolve(import.meta.dir, '../../fixtures/audigma.claude-code.jsonl');
+const ompFixturePath = resolve(import.meta.dir, '../../fixtures/audigma.omp.jsonl');
 
 const antigravityRaw = readFileSync(antigravityFixturePath, 'utf8');
 const opencodeRaw = readFileSync(opencodeFixturePath, 'utf8');
 const claudeCodeRaw = readFileSync(claudeCodeFixturePath, 'utf8');
+const ompRaw = readFileSync(ompFixturePath, 'utf8');
 
 function extractSampleRecords(rawText: string, maxSamples = 5): any[] {
   const records: any[] = [];
@@ -54,6 +57,12 @@ describe('Platform Auto-Detection (detectAndParse)', () => {
       expect(result.platform.id).toBe('claude_code');
       expect(result.platform.name).toBe('Claude Code');
     });
+
+    it('correctly auto-detects audigma.omp.jsonl as omp', () => {
+      const result = detectAndParse(ompRaw);
+      expect(result.platform.id).toBe('omp');
+      expect(result.platform.name).toBe('OMP');
+    });
   });
 
   describe('False-Positive / Collision Resistance', () => {
@@ -75,7 +84,16 @@ describe('Platform Auto-Detection (detectAndParse)', () => {
       const samples = extractSampleRecords(claudeCodeRaw);
       expect(antigravityParser.detect(claudeCodeRaw, samples)).toBe(false);
       expect(openCodeParser.detect(claudeCodeRaw, samples)).toBe(false);
+      expect(ompParser.detect(claudeCodeRaw, samples)).toBe(false);
       expect(standardChatParser.detect(claudeCodeRaw, samples)).toBe(false);
+    });
+
+    it('audigma.omp.jsonl does not falsely trigger other parsers', () => {
+      const samples = extractSampleRecords(ompRaw);
+      expect(antigravityParser.detect(ompRaw, samples)).toBe(false);
+      expect(openCodeParser.detect(ompRaw, samples)).toBe(false);
+      expect(claudeCodeParser.detect(ompRaw, samples)).toBe(false);
+      expect(standardChatParser.detect(ompRaw, samples)).toBe(false);
     });
   });
 
@@ -93,6 +111,11 @@ describe('Platform Auto-Detection (detectAndParse)', () => {
     it('forces claudeCodeParser when forcedPlatformId is claude_code', () => {
       const result = detectAndParse(opencodeRaw, 'claude_code');
       expect(result.platform.id).toBe('claude_code');
+    });
+
+    it('forces ompParser when forcedPlatformId is omp', () => {
+      const result = detectAndParse(opencodeRaw, 'omp');
+      expect(result.platform.id).toBe('omp');
     });
   });
 

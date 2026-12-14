@@ -3,11 +3,13 @@ import { antigravityParser } from './antigravity';
 import { claudeCodeParser } from './claude-code';
 import { openCodeParser } from './opencode';
 import { standardChatParser } from './standard-chat';
+import { ompParser } from './omp';
 
 export const registeredParsers: PlatformParser[] = [
   antigravityParser,
   claudeCodeParser,
   openCodeParser,
+  ompParser,
   standardChatParser,
 ];
 

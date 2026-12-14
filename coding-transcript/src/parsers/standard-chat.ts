@@ -13,7 +13,15 @@ export const standardChatParser: PlatformParser = {
         if ('info' in rec && 'messages' in rec && rec.info?.id?.startsWith('ses_')) {
           return false;
         }
-        if ('role' in rec) {
+        // Exclude OMP format (e.g. model_change has role: "default", session has version/cwd)
+        if (
+          rec.type === 'session' ||
+          rec.type === 'title' ||
+          (rec.type === 'model_change' && 'runtime' in rec)
+        ) {
+          return false;
+        }
+        if ('role' in rec && rec.type !== 'model_change') {
           return true;
         }
         if ('messages' in rec && Array.isArray(rec.messages)) {
